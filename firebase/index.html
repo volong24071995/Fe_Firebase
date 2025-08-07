@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Firebase Realtime + Firestore Demo</title>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+  <h2>Realtime Database</h2>
+  <input type="text" id="inputRealtime" placeholder="Enter something for Realtime DB" />
+  <button onclick="writeRealtime()">PUT</button>
+  <button onclick="readRealtime()">GET</button>
+  <p><strong>Realtime Output:</strong> <span id="outputRealtime"></span></p>
+
+  <hr>
+
+  <h2>Firestore</h2>
+  <input type="text" id="inputFirestore" placeholder="Enter something for Firestore" />
+  <button onclick="writeFirestore()">PUT</button>
+  <p><strong>Firestore Output:</strong> <span id="outputFirestore"></span></p>
+
+  <script>
+    // ✅ Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfC1DW9OzDy-T_AxEbEBq4i1Y_xqfiDk4",
+      authDomain: "longtest2-92779.firebaseapp.com",
+      databaseURL: "https://longtest2-92779-default-rtdb.asia-southeast1.firebasedatabase.app/",
+      projectId: "longtest2-92779",
+      storageBucket: "longtest2-92779.appspot.com",
+      messagingSenderId: "540075760220",
+      appId: "1:540075760220:web:ade9226e560952f28a2499",
+      measurementId: "G-KE254TZ2M4"
+    };
+
+    // ✅ Initialize Firebase app
+    firebase.initializeApp(firebaseConfig);
+    const realtimeDB = firebase.database();
+    const firestoreDB = firebase.firestore();
+
+    // Realtime PUT
+    function writeRealtime() {
+      const value = document.getElementById("inputRealtime").value;
+      realtimeDB.ref("demo/message").set(value);
+    }
+
+    // Realtime GET (1-time)
+    function readRealtime() {
+      realtimeDB.ref("demo/message").once("value").then(snapshot => {
+        document.getElementById("outputRealtime").innerText = snapshot.val();
+      });
+    }
+
+    // Firestore PUT
+    async function writeFirestore() {
+      const value = document.getElementById("inputFirestore").value;
+      try {
+        await firestoreDB.collection("testCollection").doc("testDoc").set({ value });
+        alert("✅ Firestore write success!");
+      } catch (err) {
+        alert("❌ Firestore write failed: " + err);
+      }
+    }
+
+    // Firestore Real-time Listener
+    function readFirestore() {
+      firestoreDB.collection("testCollection").doc("testDoc")
+        .onSnapshot((doc) => {
+          if (doc.exists) {
+            document.getElementById("outputFirestore").innerText = doc.data().value;
+          } else {
+            document.getElementById("outputFirestore").innerText = "No document found.";
+          }
+        }, (error) => {
+          alert("❌ Firestore listen failed: " + error);
+        });
+    }
+
+    // 🔄 Start listening to Firestore when page loads
+    window.onload = function () {
+      readFirestore();
+    };
+  </script>
+</body>
+</html>
